@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student GPA Calculator | Ghafeer Ahmad</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #D72924;
+            --bg: #f8fafc;
+            --card: rgba(255, 255, 255, 0.95);
+            --text: #1e293b;
+            --border: #e2e8f0;
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --card: rgba(30, 41, 59, 0.9);
+            --text: #f1f5f9;
+            --border: #334155;
+            --shadow: rgba(0, 0, 0, 0.4);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            transition: background 0.5s ease;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- TRULY FIXED THEME SWITCH --- */
+        .theme-switch {
+            position: fixed !important; /* Forces it to stay relative to the screen */
+            top: 20px;
+            right: 20px;
+            z-index: 9999; /* Higher than all other elements */
+            background: var(--primary);
+            color: white;
+            border: 2px solid white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+        }
+        .theme-switch:hover { transform: scale(1.1); }
+
+        /* --- LANDING PAGE --- */
+        #landing-page {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            z-index: 100;
+            transition: background-image 1s ease-in-out;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.7), rgba(215, 41, 36, 0.4));
+            z-index: -1;
+        }
+
+        .hero-card { text-align: center; color: white; padding: 40px; }
+        
+        /* --- DANCING TEXT --- */
+        .dancing-container {
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            font-weight: 800;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .letter { display: inline-block; animation: dance 2s infinite ease-in-out; }
+        @keyframes dance {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(-5deg); }
+            75% { transform: translateY(10px) rotate(5deg); }
+        }
+
+        /* --- APP SECTION --- */
+        #app-section { display: none; padding: 40px 20px; max-width: 900px; margin: auto; animation: fadeIn 0.6s ease-out; }
+
+        .app-header-small {
+            text-align: center; font-weight: 800; color: var(--primary);
+            text-transform: uppercase; letter-spacing: 2px; margin-bottom: 20px; font-size: 1.2rem;
+        }
+
+        .back-btn {
+            background: var(--card); border: 1px solid var(--border); color: var(--text);
+            width: 50px; height: 50px; border-radius: 15px; font-size: 1.5rem;
+            cursor: pointer; margin-bottom: 20px; display: flex; align-items: center; justify-content: center;
+            transition: 0.3s; box-shadow: 0 4px 6px var(--shadow);
+        }
+
+        .glass-card {
+            background: var(--card); backdrop-filter: blur(12px); border-radius: 30px;
+            padding: 35px; border: 1px solid var(--border); box-shadow: 0 25px 50px -12px var(--shadow);
+        }
+
+        .nav-pills { display: flex; justify-content: center; gap: 12px; margin-bottom: 30px; flex-wrap: wrap; }
+        .pill { padding: 12px 24px; border: 1px solid var(--border); border-radius: 12px; background: white; color: #64748b; font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .pill.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* --- SIDE SCROLL FOR TABLES --- */
+        #ui-engine {
+            width: 100%;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 15px;
+        }
+        #ui-engine::-webkit-scrollbar { height: 6px; }
+        #ui-engine::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        table { width: 100%; border-collapse: separate; border-spacing: 0 8px; margin-bottom: 10px; min-width: 600px; }
+        th { text-align: left; padding: 12px; font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+        td { padding: 12px; background: rgba(255,255,255,0.3); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        td:first-child { border-left: 1px solid var(--border); border-radius: 12px 0 0 12px; }
+        td:last-child { border-right: 1px solid var(--border); border-radius: 0 12px 12px 0; }
+        
+        input { background: white; border: 1px solid var(--border); padding: 10px; border-radius: 8px; width: 100%; color: #1e293b; font-weight: 600; outline: none; transition: 0.2s; }
+        input.input-error { border-color: #ef4444 !important; background-color: #fef2f2; }
+
+        .error-msg { color: #e11d48; background: #fff1f2; padding: 12px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; margin-bottom: 15px; display: none; border: 1px solid #fda4af; }
+
+        .btn-action { width: 100%; padding: 20px; background: var(--primary); color: white; border: none; border-radius: 15px; font-size: 1.1rem; font-weight: 800; cursor: pointer; transition: 0.3s; box-shadow: 0 10px 20px rgba(215, 41, 36, 0.2); }
+        .btn-action:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(215, 41, 36, 0.3); }
+
+        .result-box { display: none; margin-top: 35px; padding: 30px; border-radius: 20px; background: #1e293b; color: white; text-align: center; border-left: 8px solid var(--primary); animation: slideUp 0.5s ease; }
+
+        #grading-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(5px); z-index: 10000; align-items: center; justify-content: center; }
+        .modal-content { background: white; padding: 35px; border-radius: 25px; width: 90%; max-width: 500px; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+</head>
+<body data-theme="light">
+
+<!-- BUTTON PLACED HERE TO BE INDEPENDENT OF SECTIONS -->
+<button class="theme-switch" onclick="toggleTheme()" title="Toggle Light/Dark Mode">🌓</button>
+
+<section id="landing-page">
+    <div class="overlay"></div>
+    <div class="hero-card">
+        <div class="dancing-container" id="dancing-title"></div>
+        <p id="dynamic-quote" style="font-size: 1.2rem; margin: 25px 0; font-weight: 400; font-style: italic; text-shadow: 1px 1px 5px rgba(0,0,0,0.5);"></p>
+        <button class="btn-action" style="width: auto; padding: 18px 60px; border-radius: 50px;" onclick="initApp()">START CALCULATING</button>
+        <div style="margin-top: 35px;">
+            <a onclick="showModal(true)" style="cursor: pointer; opacity: 0.9; text-decoration: underline; font-weight: 600; color: white;">Check grading info</a>
+        </div>
+    </div>
+</section>
+
+<section id="app-section">
+    <div class="app-header-small">Student GPA Calculator</div>
+    <button class="back-btn" onclick="goBack()">🡸</button>
+    
+    <div class="nav-pills">
+        <button class="pill active" onclick="switchTab('theory', this)">Theory Marks</button>
+        <button class="pill" onclick="switchTab('lab', this)">Lab Marks</button>
+        <button class="pill" onclick="switchTab('semester', this)">Semester GPA</button>
+        <button class="pill" onclick="switchTab('cgpa', this)">Final CGPA</button>
+    </div>
+
+    <div class="glass-card">
+        <div id="settings-bar" style="display:none; margin-bottom: 25px; background: rgba(0,0,0,0.03); padding: 15px; border-radius: 15px;">
+            <label id="count-label" style="font-size: 0.85rem; font-weight: 800; color: var(--primary); display: block; margin-bottom: 8px;"></label>
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="row-count" value="5" style="width: 100px;">
+                <button class="pill" onclick="buildUI(); updateCycle();" style="background: var(--primary); color: white; border: none;">Update Rows</button>
+            </div>
+        </div>
+
+        <div id="error-line" class="error-msg"></div>
+        
+        <div id="ui-engine"></div>
+        
+        <button class="btn-action" onclick="runLogic()">GENERATE PERFORMANCE REPORT</button>
+
+        <div id="pro-result" class="result-box">
+            <h2 id="res-title" style="margin:0; font-size: 0.9rem; text-transform: uppercase; color: #94a3b8; letter-spacing: 2px;"></h2>
+            <div id="res-value" style="font-size: 4.5rem; font-weight: 800; margin: 10px 0;"></div>
+            <p id="res-quote" style="font-style: italic; font-size: 1.2rem; color: #38bdf8; padding: 0 10px;"></p>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 50px; padding-bottom: 40px;">
+        <span style="font-size: 0.7rem; letter-spacing: 3px; color: #94a3b8;">CRAFTED BY</span>
+        <h3 style="margin: 5px 0 0; color: var(--text); font-weight: 800;">GHAFEER AHMAD</h3>
+    </div>
+</section>
+
+<div id="grading-modal">
+    <div class="modal-content">
+        <h2 style="margin-top:0; color: var(--primary);">Our Grading Info</h2>
+        <div style="font-family: monospace; background: #f1f5f9; padding: 20px; border-radius: 15px; line-height: 1.6;">
+            85 - 100 : A  (4.00)<br>
+            80 - 84  : A- (3.66)<br>
+            75 - 79  : B+ (3.33)<br>
+            71 - 74  : B  (3.00)<br>
+            68 - 70  : B- (2.66)<br>
+            64 - 67  : C+ (2.33)<br>
+            61 - 63  : C  (2.00)<br>
+            58 - 60  : C- (1.66)<br>
+            54 - 57  : D+ (1.30)<br>
+            50 - 53  : D  (1.00)<br>
+            Below 50 : F  (0.00)
+        </div>
+        <button class="btn-action" style="margin-top: 20px;" onclick="showModal(false)">CLOSE</button>
+    </div>
+</div>
+
+<script>
+    const bgImages = [
+        'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&q=80&w=1600',
+        'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&q=80&w=1600',
+        'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=1600',
+        'https://images.unsplash.com/photo-1513258496099-48168024adb0?auto=format&fit=crop&q=80&w=1600',
+        'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&q=80&w=1600'
+    ];
+
+    const landingQuotes = [
+        "“Your education is an investment that pays the best interest.”",
+        "“Focus on your goal. Don't look anywhere but ahead.”",
+        "“Strive for progress, not perfection.”",
+        "“The expert in anything was once a beginner.”",
+        "“Success is the sum of small efforts repeated daily.”"
+    ];
+
+    const motivation = {
+        A: ["A masterpiece of academic excellence!", "Superior by name, superior by nature!", "Peak academic brilliance!"],
+        B: ["Great momentum! Keep the fire burning.", "On the threshold of greatness.", "Consistency is your superpower."],
+        C: ["Every master was once an apprentice.", "Progress is a journey. Keep moving!", "Believe in the power of 'yet'."],
+        F: ["Setup for a comeback.", "Failure is another way to learn.", "Fall seven times, stand up eight."]
+    };
+
+    let activeTab = 'theory';
+
+    window.onload = () => {
+        const titleStr = "STUDENT GPA CALCULATOR";
+        const titleContainer = document.getElementById('dancing-title');
+        titleStr.split('').forEach((char, i) => {
+            const span = document.createElement('span');
+            span.className = 'letter';
+            span.innerText = char === ' ' ? '\u00A0' : char;
+            span.style.animationDelay = (i * 0.1) + 's';
+            titleContainer.appendChild(span);
+        });
+        updateCycle();
+    };
+
+    function updateCycle() {
+        let imgIdx = parseInt(localStorage.getItem('imgIdx')) || 0;
+        let quoteIdx = parseInt(localStorage.getItem('quoteIdx')) || 0;
+        document.getElementById('landing-page').style.backgroundImage = `url('${bgImages[imgIdx]}')`;
+        document.getElementById('dynamic-quote').innerText = landingQuotes[quoteIdx];
+        localStorage.setItem('imgIdx', (imgIdx + 1) % bgImages.length);
+        localStorage.setItem('quoteIdx', (quoteIdx + 1) % landingQuotes.length);
+    }
+
+    function toggleTheme() {
+        const body = document.body;
+        const newTheme = body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        body.setAttribute('data-theme', newTheme);
+    }
+
+    function initApp() {
+        document.getElementById('landing-page').style.display = 'none';
+        document.getElementById('app-section').style.display = 'block';
+        buildUI();
+    }
+
+    function goBack() {
+        updateCycle();
+        document.getElementById('app-section').style.display = 'none';
+        document.getElementById('landing-page').style.display = 'flex';
+    }
+
+    function showModal(s) { document.getElementById('grading-modal').style.display = s ? 'flex' : 'none'; }
+
+    function switchTab(t, el) {
+        activeTab = t;
+        document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('settings-bar').style.display = (t === 'semester' || t === 'cgpa') ? 'block' : 'none';
+        document.getElementById('count-label').innerText = t === 'semester' ? 'Number of Courses (Max 10):' : 'Number of Semesters (Max 8):';
+        document.getElementById('pro-result').style.display = 'none';
+        document.getElementById('error-line').style.display = 'none';
+        buildUI();
+    }
+
+    function buildUI() {
+        const engine = document.getElementById('ui-engine');
+        document.getElementById('error-line').style.display = 'none';
+        let html = `<table><thead><tr>`;
+        if(activeTab === 'theory') {
+            const data = [{n:'Quizzes', t:40, w:10, ex:'32'}, {n:'Assignments', t:40, w:10, ex:'38'}, {n:'Midterm', t:30, w:30, ex:'25'}, {n:'Final Paper', t:40, w:40, ex:'35'}, {n:'Presentation', t:10, w:10, ex:'9'}, {n:'Participation', t:0, w:0, ex:'0'}];
+            html += `<th>Assessment</th><th>Obtained</th><th>Total</th><th>Weight%</th></tr></thead><tbody>`;
+            data.forEach(d => { html += `<tr><td><strong>${d.n}</strong></td><td><input type="number" class="obt" placeholder="${d.ex}"></td><td><input type="number" class="tot" value="${d.t}"></td><td><input type="number" class="wt" value="${d.w}"></td></tr>`; });
+        } else if(activeTab === 'lab') {
+            const data = [{n:'Lab Tasks', t:30, w:30, ex:'28'}, {n:'Lab Viva', t:30, w:30, ex:'27'}, {n:'Final Lab Exam', t:40, w:40, ex:'36'}];
+            html += `<th>Component</th><th>Obtained</th><th>Total</th><th>Weight%</th></tr></thead><tbody>`;
+            data.forEach(d => { html += `<tr><td><strong>${d.n}</strong></td><td><input type="number" class="obt" placeholder="${d.ex}"></td><td><input type="number" class="tot" value="${d.t}"></td><td><input type="number" class="wt" value="${d.w}"></td></tr>`; });
+        } else if(activeTab === 'semester') {
+            let count = Math.min(10, parseInt(document.getElementById('row-count').value) || 5);
+            html += `<th>Course</th><th>Credits</th><th>Marks (/100)</th></tr></thead><tbody>`;
+            for(let i=0; i<count; i++) html += `<tr><td>Course ${i+1}</td><td><input type="number" class="cr" value="3"></td><td><input type="number" class="mk" placeholder="85"></td></tr>`;
+        } else {
+            let count = Math.min(8, parseInt(document.getElementById('row-count').value) || 5);
+            html += `<th>Semester</th><th>GPA</th><th>Credits</th></tr></thead><tbody>`;
+            for(let i=0; i<count; i++) html += `<tr><td>Semester ${i+1}</td><td><input type="number" step="0.01" class="gp" placeholder="3.50"></td><td><input type="number" class="cr" value="17"></td></tr>`;
+        }
+        engine.innerHTML = html + `</tbody></table>`;
+    }
+
+    function superiorGP(m) {
+        m = Math.round(m);
+        if(m >= 85) return 4.0; if(m >= 80) return 3.66; if(m >= 75) return 3.33;
+        if(m >= 71) return 3.0; if(m >= 68) return 2.66; if(m >= 64) return 2.33;
+        if(m >= 61) return 2.0; if(m >= 58) return 1.66; if(m >= 54) return 1.30;
+        if(m >= 50) return 1.0; return 0.0;
+    }
+
+    function runLogic() {
+        const err = document.getElementById('error-line'); err.style.display = 'none';
+        let hasError = false; let val = 0, gpt = 0;
+        document.querySelectorAll('input').forEach(i => i.classList.remove('input-error'));
+        if(activeTab === 'theory' || activeTab === 'lab') {
+            let totalWeighted = 0;
+            const ob = document.querySelectorAll('.obt'), to = document.querySelectorAll('.tot'), wt = document.querySelectorAll('.wt');
+            ob.forEach((o, i) => {
+                const obtVal = parseFloat(o.value) || 0; const totVal = parseFloat(to[i].value) || 0; const wtVal = parseFloat(wt[i].value) || 0;
+                if(obtVal > totVal && totVal > 0) { o.classList.add('input-error'); hasError = true; }
+                if(totVal > 0) totalWeighted += (obtVal/totVal) * wtVal;
+            });
+            if(hasError) { err.innerText = "Error: Obtained marks cannot exceed total marks."; err.style.display = 'block'; return; }
+            val = Math.min(100, Math.round(totalWeighted)); gpt = superiorGP(val);
+        } else if(activeTab === 'semester') {
+            let tP = 0, tC = 0;
+            const cr = document.querySelectorAll('.cr'), mk = document.querySelectorAll('.mk');
+            mk.forEach((m, i) => {
+                const mark = parseFloat(m.value) || 0; const credits = parseFloat(cr[i].value) || 0;
+                if(mark > 100) { m.classList.add('input-error'); hasError = true; }
+                tP += (superiorGP(mark) * credits); tC += credits;
+            });
+            if(hasError) { err.innerText = "Error: Marks cannot exceed 100%."; err.style.display = 'block'; return; }
+            if(tC > 20) { err.innerText = "Error: Credit hours cannot exceed 20."; err.style.display = 'block'; return; }
+            val = tC > 0 ? (tP/tC).toFixed(2) : "0.00";
+        } else {
+            let tP = 0, tC = 0;
+            const gp = document.querySelectorAll('.gp'), cr = document.querySelectorAll('.cr');
+            gp.forEach((g, i) => {
+                const gpa = parseFloat(g.value) || 0; const credits = parseFloat(cr[i].value) || 0;
+                if(gpa > 4.0) { g.classList.add('input-error'); hasError = true; }
+                tP += (gpa * credits); tC += credits;
+            });
+            if(hasError) { err.innerText = "Error: GPA cannot exceed 4.00."; err.style.display = 'block'; return; }
+            val = tC > 0 ? (tP/tC).toFixed(2) : "0.00";
+        }
+        updateCycle(); displayResult(val, gpt);
+    }
+
+    function displayResult(v, g) {
+        const box = document.getElementById('pro-result'); box.style.display = 'block';
+        document.getElementById('res-value').innerText = v;
+        let gradeKey = 'F'; let num = parseFloat(v);
+        if(activeTab === 'theory' || activeTab === 'lab') {
+            document.getElementById('res-title').innerText = `Percentage (GPT: ${g.toFixed(2)})`;
+            if(num >= 85) gradeKey = 'A'; else if(num >= 70) gradeKey = 'B'; else if(num >= 50) gradeKey = 'C';
+        } else {
+            document.getElementById('res-title').innerText = activeTab === 'semester' ? "Semester GPA" : "Final CGPA";
+            if(num >= 3.7) gradeKey = 'A'; else if(num >= 3.0) gradeKey = 'B'; else if(num >= 2.0) gradeKey = 'C';
+        }
+        const msgList = motivation[gradeKey];
+        document.getElementById('res-quote').innerText = msgList[Math.floor(Math.random()*msgList.length)];
+        box.scrollIntoView({behavior: 'smooth'});
+    }
+</script>
+</body>
+</html>
